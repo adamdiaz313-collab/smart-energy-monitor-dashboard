@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: smart-energy-monitor-dashboard
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENERGY_MONITOR_SEED_HISTORY
+        value: "1"
+      - key: ENERGY_MONITOR_DB
+        value: /tmp/energy_monitor.db

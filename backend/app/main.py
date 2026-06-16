@@ -6,7 +6,8 @@ from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from .metrology import (
     DuplicateSequenceError,
@@ -55,6 +56,7 @@ from .services import EnergyMonitorStore
 DEFAULT_DATABASE = (
     Path(__file__).resolve().parents[1] / "data" / "energy_monitor.db"
 )
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
 def create_app(
@@ -575,6 +577,22 @@ def create_app(
                 )
             },
         )
+
+    if FRONTEND_DIST.exists():
+        assets_path = FRONTEND_DIST / "assets"
+        if assets_path.exists():
+            app.mount(
+                "/assets",
+                StaticFiles(directory=str(assets_path)),
+                name="frontend-assets",
+            )
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_frontend(full_path: str) -> FileResponse:
+            requested_path = FRONTEND_DIST / full_path
+            if requested_path.is_file():
+                return FileResponse(requested_path)
+            return FileResponse(FRONTEND_DIST / "index.html")
 
     return app
 

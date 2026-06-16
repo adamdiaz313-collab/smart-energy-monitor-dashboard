@@ -312,6 +312,51 @@ sequences, meter resets, interval energy, calibration creation, validation
 math, audit creation, persistence, electrical calculations, warning lifecycle,
 simulation timing, analytics, and CSV export.
 
+## Deploy Online With Render
+
+This repository includes a `Dockerfile` and `render.yaml` so Render can deploy
+the dashboard as one public web service. FastAPI serves both the API and the
+built React frontend from the same URL.
+
+1. Push the latest code to GitHub.
+2. Go to `https://dashboard.render.com`.
+3. Sign in with GitHub.
+4. Click **New** > **Blueprint**.
+5. Select this repository:
+   `adamdiaz313-collab/smart-energy-monitor-dashboard`.
+6. Render will detect `render.yaml`.
+7. Click **Apply** or **Deploy Blueprint**.
+
+After the deploy finishes, Render gives you a public URL like:
+
+```text
+https://smart-energy-monitor-dashboard.onrender.com
+```
+
+The included free Render config uses:
+
+```text
+ENERGY_MONITOR_DB=/tmp/energy_monitor.db
+```
+
+That is fine for a public portfolio demo, but the file system is ephemeral on
+free web services. Data can reset when the service restarts or redeploys. For
+durable hosted SQLite storage, upgrade the service to a paid instance, attach a
+persistent disk such as `/var/data`, and set:
+
+```text
+ENERGY_MONITOR_DB=/var/data/energy_monitor.db
+```
+
+Local development still uses:
+
+```text
+VITE_API_URL=http://127.0.0.1:8001
+```
+
+In production, leave `VITE_API_URL` unset so the frontend calls the same public
+origin that serves it.
+
 ## Safety
 
 Never connect an ESP32, Arduino, breadboard, or general-purpose ADC directly to
