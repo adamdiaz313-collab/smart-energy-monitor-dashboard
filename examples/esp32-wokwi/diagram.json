@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "author": "Smart Energy Monitor",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 20,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "voltage",
+      "top": -125,
+      "left": -170,
+      "attrs": { "value": "640" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "current",
+      "top": 0,
+      "left": -170,
+      "attrs": { "value": "410" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pf",
+      "top": 125,
+      "left": -170,
+      "attrs": { "value": "820" }
+    }
+  ],
+  "connections": [
+    [ "voltage:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "voltage:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "voltage:SIG", "esp:D34", "green", [ "v0" ] ],
+    [ "current:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "current:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "current:SIG", "esp:D35", "blue", [ "v0" ] ],
+    [ "pf:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "pf:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "pf:SIG", "esp:D32", "orange", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}
