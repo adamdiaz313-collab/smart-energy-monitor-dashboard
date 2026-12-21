@@ -284,3 +284,22 @@ def test_meter_warning_acknowledgement_is_audited(
     assert acknowledged.status_code == 200
     assert acknowledged.json()["state"] == "acknowledged"
     assert audit[0]["device_id"] == "meter-test"
+
+
+def test_duplicate_then_gap_preserves_energy_baseline(client: TestClient) -> None:
+    register_meter(client)
+    endpoint = "/api/meter-readings"
+    assert client.post(endpoint, json=reading_payload()).status_code == 201
+    # A rejected retransmission must never become the next register baseline.
+    duplicate = client.post(endpoint, json=reading_payload(import_energy_wh=101))
+    assert duplicate.status_code == 409
+    next_reading = reading_payload(
+        sequence=3, timestamp="2026-06-13T15:00:02Z", import_energy_wh=101.5,
+    )
+    accepted = client.post(endpoint, json=next_reading)
+    assert accepted.status_code == 201
+    assert accepted.json()["interval_import_energy_wh"] == pytest.approx(1.5)
+    for event in ("duplicate_sequence_detected", "missing_sequence_detected"):
+        audit = client.get("/api/audit-log", params={"event_type": event})
+        assert audit.status_code == 200
+        assert len(audit.json()) == 1

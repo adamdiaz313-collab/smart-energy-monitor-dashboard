@@ -13,6 +13,34 @@ reference measurements.
 > and does not replace professionally designed or certified electrical
 > measurement equipment.
 
+## Replay a meter fault
+
+A repeated packet should leave the stored energy baseline intact. The
+[metrology test](backend/tests/test_metrology.py) sends three synthetic
+readings to the API using an isolated database.
+
+| Sequence | Import register | Expected response |
+| --- | ---: | --- |
+| 1 | 100 Wh | Accept and establish a baseline |
+| 1 again | 101 Wh | Reject with HTTP 409 and record the duplicate |
+| 3 | 101.5 Wh | Accept, record the missing sequence and calculate 1.5 Wh |
+
+The last increment is 101.5 minus 100 Wh. Using the rejected packet as a
+baseline would incorrectly produce 0.5 Wh. The register difference alone
+does not tell us when consumption occurred during the gap.
+
+After [backend setup](#run-the-backend), use the backend virtual environment
+from the `backend` directory.
+
+```sh
+python -m pytest -q tests/test_metrology.py -k duplicate_then_gap
+```
+
+For a dashboard walkthrough, [start the simulator](#run-the-simulated-meter)
+with sequence gaps enabled and compare the device history with the audit log.
+These checks exercise software behavior with simulated inputs. Physical
+meter accuracy requires independent measurement.
+
 ## Product Capabilities
 
 - Metrology-style `POST /api/meter-readings` ingestion
